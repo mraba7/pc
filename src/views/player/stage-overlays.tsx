@@ -33,7 +33,7 @@ export const StageOverlays = memo(function StageOverlays({
   chromeVisible,
 }: {
   snap: PlayerSnapshot;
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   pipMode: boolean;
   subShowInPip: boolean;
   subAssNative: boolean;

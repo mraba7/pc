@@ -26,7 +26,7 @@ export function SkipPillContainer({
   onNextEpisode,
   onCancelAutoNext,
 }: {
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   skipSegments: SkipSegment[];
   durationSec: number;
   hasNextEpisode: boolean;

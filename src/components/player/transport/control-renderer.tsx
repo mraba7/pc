@@ -89,7 +89,7 @@ export type ControlContext = {
   hasPrevEp: boolean;
   hasNextEp: boolean;
   canPickAnother: boolean;
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   useOverlayPopups?: boolean;
   editing?: boolean;
   customIcons?: CustomIconMap;
@@ -483,7 +483,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "aspect-menu": {
-      if (ctx.tight || ctx.engine === "html5" || !ctx.onCropMode) return null;
+      if (ctx.tight || ctx.engine !== "mpv" || !ctx.onCropMode) return null;
       return (
         <AspectMenu
           mode={ctx.cropMode ?? "fit"}
@@ -493,7 +493,7 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "anime4k-menu": {
-      if (ctx.tight || ctx.engine === "html5" || !ctx.onAnime4kMode || !ctx.anime4kAvailable)
+      if (ctx.tight || ctx.engine !== "mpv" || !ctx.onAnime4kMode || !ctx.anime4kAvailable)
         return null;
       return (
         <Anime4kMenu
@@ -504,11 +504,11 @@ export function renderControl(id: PlayerControlId, ctx: ControlContext): ReactNo
       );
     }
     case "hdr-toggle": {
-      if (ctx.tight || ctx.engine === "html5") return null;
+      if (ctx.tight || ctx.engine !== "mpv") return null;
       return <HdrToggleBigBtn />;
     }
     case "rtx-hdr-toggle": {
-      if (ctx.tight || ctx.engine === "html5") return null;
+      if (ctx.tight || ctx.engine !== "mpv") return null;
       return <RtxHdrToggleBigBtn meta={ctx.meta} />;
     }
     case "draw-toggle": {

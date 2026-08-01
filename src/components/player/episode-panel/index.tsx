@@ -41,7 +41,7 @@ export function EpisodePanel({
   nextEp,
   onRestart,
 }: {
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   open: boolean;
   onClose: () => void;
   meta: Meta;

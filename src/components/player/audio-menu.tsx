@@ -13,7 +13,7 @@ type Props = {
   tracks: TrackInfo[];
   selectedId: string | null;
   delaySec: number;
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   onSelect: (id: string) => void;
   onDelay: (sec: number) => void;
   onOpenChange?: (open: boolean) => void;
@@ -168,7 +168,10 @@ function MenuBody(props: Props & { onClose: () => void }) {
         />
       </div>
 
-      <DelayRow delay={delaySec} onDelay={onDelay} disabled={engine === "html5"} />
+      {/* Audio delay adjustment isn't implemented for exoplayer yet (see
+          setAudioDelay in src/lib/player/exoplayer.ts) — disabled alongside
+          html5 rather than shown as a non-functional control. */}
+      <DelayRow delay={delaySec} onDelay={onDelay} disabled={engine !== "mpv"} />
     </div>
   );
 }
@@ -181,7 +184,7 @@ function TrackSection({
 }: {
   tracks: TrackInfo[];
   selectedId: string | null;
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   onSelect: (id: string) => void;
 }) {
   const tr = useT();
@@ -269,11 +272,11 @@ function DelayRow({
       }`}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold text-ink">
-          {tr("Sync Offset")}
-        </span>
+        <span className="text-[12px] font-semibold text-ink">{tr("Sync Offset")}</span>
         <div className="flex items-center gap-2">
-          <span className={`font-mono text-[13px] font-bold tabular-nums ${delay !== 0 ? "text-accent" : "text-ink-muted"}`}>
+          <span
+            className={`font-mono text-[13px] font-bold tabular-nums ${delay !== 0 ? "text-accent" : "text-ink-muted"}`}
+          >
             {delay > 0 ? "+" : ""}
             {delay.toFixed(2)}s
           </span>
@@ -288,7 +291,7 @@ function DelayRow({
           )}
         </div>
       </div>
-      
+
       <div className="flex items-stretch overflow-hidden rounded-lg bg-raised">
         <button
           disabled={disabled}
@@ -309,4 +312,3 @@ function DelayRow({
     </div>
   );
 }
-

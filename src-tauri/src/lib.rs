@@ -11,6 +11,12 @@ mod discord_rp;
 mod dlna;
 mod download;
 mod dvr;
+#[cfg(target_os = "android")]
+#[path = "exoplayer_android.rs"]
+mod exoplayer;
+#[cfg(not(target_os = "android"))]
+#[path = "exoplayer_stub.rs"]
+mod exoplayer;
 mod fonts;
 mod fullscreen;
 mod hdr_overlay;
@@ -486,6 +492,9 @@ pub fn run() {
         .manage(discord_rp::DiscordState::new())
         .manage(download::DownloadState::new());
 
+    #[cfg(target_os = "android")]
+    let app_builder = app_builder.plugin(exoplayer::init());
+
     #[cfg(target_os = "macos")]
     let app_builder = app_builder.register_uri_scheme_protocol("stremio", |ctx, request| {
         use tauri::Emitter;
@@ -716,6 +725,21 @@ pub fn run() {
             mpv::mpv_sub_add,
             mpv::sub_download,
             mpv::mpv_stop,
+            exoplayer::exo_probe,
+            exoplayer::exo_load,
+            exoplayer::exo_play,
+            exoplayer::exo_pause,
+            exoplayer::exo_stop,
+            exoplayer::exo_seek,
+            exoplayer::exo_set_volume,
+            exoplayer::exo_set_muted,
+            exoplayer::exo_set_rate,
+            exoplayer::exo_set_audio_track,
+            exoplayer::exo_set_subtitle_track,
+            exoplayer::exo_add_subtitle,
+            exoplayer::exo_set_geometry,
+            exoplayer::exo_screenshot,
+            exoplayer::exo_set_media_info,
             pip::pip_open,
             pip::pip_get_session,
             pip::pip_close,

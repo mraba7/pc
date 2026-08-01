@@ -62,10 +62,24 @@ rust {
     rootDirRel = "../../../"
 }
 
+// Media3 version shared by every media3-* artifact below — bump them
+// together, they're not independently versioned.
+val media3Version = "1.5.1"
+
 dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.leanback:leanback:1.0.0")
+
+    // ExoPlayer/Media3 native Android playback backend (ExoPlayerController.kt
+    // / HarborPlayerPlugin.kt) — hardware decode, HDR10/Dolby Vision, and
+    // Atmos/DTS/TrueHD passthrough on Shield Pro-class hardware.
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
+    implementation("androidx.media3:media3-session:$media3Version")
+    implementation("androidx.media3:media3-common:$media3Version")
+
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")

@@ -1,5 +1,6 @@
 import { createHtml5Bridge } from "@/lib/player/html5";
 import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
+import { createExoplayerBridge, probeExoplayer, type ExoOptions } from "@/lib/player/exoplayer";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { isAndroid, isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 
@@ -27,19 +28,24 @@ export function round2(v: number): number {
 }
 
 export function embedFlags(
-  engine: "html5" | "mpv",
+  engine: "html5" | "mpv" | "exoplayer",
   mpvEmbed: boolean,
   videoWidth: number,
   videoHeight: number,
 ): { mpvEmbedWindowsActive: boolean; stageBg: string } {
-  const embedOn = engine === "mpv" && mpvEmbed;
+  // exoplayer has no non-embedded mode to opt out of the way desktop mpv
+  // does (there's no separate window to pop it into on a TV) — it's always
+  // embedded once selected.
+  const embedOn = (engine === "mpv" && mpvEmbed) || engine === "exoplayer";
   const mpvEmbedWindowsActive = embedOn && isWindowsDesktop();
   const hasFrame = videoWidth > 0 && videoHeight > 0;
   const macShowing = embedOn && isMacDesktop() && hasFrame;
   const linuxShowing = embedOn && isLinuxDesktop() && hasFrame;
+  const androidShowing = embedOn && isAndroid() && hasFrame;
   return {
     mpvEmbedWindowsActive,
-    stageBg: mpvEmbedWindowsActive || macShowing || linuxShowing ? "" : "bg-black",
+    stageBg:
+      mpvEmbedWindowsActive || macShowing || linuxShowing || androidShowing ? "" : "bg-black",
   };
 }
 
@@ -64,26 +70,33 @@ export async function pickBridge(
     extraOptions?: string;
     getEmbedRect?: () => Promise<MpvRect | null> | MpvRect | null;
   },
-): Promise<{ bridge: PlayerBridge; engine: "html5" | "mpv" }> {
+): Promise<{ bridge: PlayerBridge; engine: "html5" | "mpv" | "exoplayer" }> {
+  // Android has no libmpv build (see mpv_android_stub.rs) — its native
+  // decode path is the ExoPlayer/Media3 backend instead. Tried first for
+  // both "auto" and "mpv" (an explicit "mpv" request from a synced desktop
+  // settings profile still means "give me the best native decoder" here),
+  // ahead of the desktop mpv-probe branch below so Android never even
+  // reaches that probe.
+  if (isAndroid() && want !== "html5") {
+    const exoOpts: ExoOptions = { getEmbedRect: mpvOpts.getEmbedRect };
+    const probe = await probeExoplayer();
+    if (probe.available) return { bridge: createExoplayerBridge(exoOpts), engine: "exoplayer" };
+    return { bridge: createHtml5Bridge(), engine: "html5" };
+  }
   if (want === "html5") return { bridge: createHtml5Bridge(), engine: "html5" };
   if (want === "mpv") {
     const probe = await probeMpv();
     if (probe.available) return { bridge: createMpvBridge(mpvOpts), engine: "mpv" };
-    if (!isAndroid()) {
-      console.warn(
-        "[harbor] mpv requested but libmpv probe failed; falling back to in-webview html5 decode (high memory)",
-      );
-    }
+    console.warn(
+      "[harbor] mpv requested but libmpv probe failed; falling back to in-webview html5 decode (high memory)",
+    );
     return { bridge: createHtml5Bridge(), engine: "html5" };
   }
   const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   if (isDesktop || notWebReady) {
     const probe = await probeMpv();
     if (probe.available) return { bridge: createMpvBridge(mpvOpts), engine: "mpv" };
-    // On Android there's no libmpv build (see mpv_android_stub.rs) — the
-    // probe always reports unavailable by design, so this isn't a warning-
-    // worthy failure the way an unexpected desktop probe failure would be.
-    if (isDesktop && !isAndroid())
+    if (isDesktop)
       console.warn(
         "[harbor] desktop libmpv probe failed; falling back to in-webview html5 decode (high memory)",
       );

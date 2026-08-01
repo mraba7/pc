@@ -35,7 +35,7 @@ export const PanelsLayer = memo(function PanelsLayer({
   onDismissNoAudio,
   onPickAnother,
 }: {
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   isSeriesPlayback: boolean;
   meta: Meta;
   currentEpisode: PlayEpisode | undefined;

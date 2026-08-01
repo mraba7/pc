@@ -71,7 +71,7 @@ export type StremioRenderCtx = {
   canPickAnother: boolean;
   hasPrevEp: boolean;
   hasNextEp: boolean;
-  engine: "html5" | "mpv";
+  engine: "html5" | "mpv" | "exoplayer";
   useOverlayPopups?: boolean;
   editing?: boolean;
   customIcons?: CustomIconMap;
@@ -359,7 +359,7 @@ export function RenderedStremioControl({
         />
       );
     case "aspect-menu":
-      if (ctx.engine === "html5" || !ctx.onCropMode) return null;
+      if (ctx.engine !== "mpv" || !ctx.onCropMode) return null;
       return (
         <AspectMenu
           mode={ctx.cropMode ?? "fit"}
@@ -368,7 +368,7 @@ export function RenderedStremioControl({
         />
       );
     case "anime4k-menu":
-      if (ctx.engine === "html5" || !ctx.onAnime4kMode || !ctx.anime4kAvailable) return null;
+      if (ctx.engine !== "mpv" || !ctx.onAnime4kMode || !ctx.anime4kAvailable) return null;
       return (
         <Anime4kMenu
           mode={(ctx.anime4kMode as Anime4kChoice) ?? "auto"}
@@ -377,10 +377,10 @@ export function RenderedStremioControl({
         />
       );
     case "hdr-toggle":
-      if (ctx.engine === "html5") return null;
+      if (ctx.engine !== "mpv") return null;
       return <HdrToggleStremioBtn />;
     case "rtx-hdr-toggle":
-      if (ctx.engine === "html5") return null;
+      if (ctx.engine !== "mpv") return null;
       return <RtxHdrToggleStremioBtn meta={ctx.meta} />;
     case "cast":
       return <CastButton onClick={ctx.onCast} capabilities={ctx.capabilities} />;

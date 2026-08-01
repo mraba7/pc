@@ -13,7 +13,7 @@ async function invokeWebviewBg(command: "webview_reapply_transparency" | "webvie
   }
 }
 
-export function useMpvEmbed(params: { engine: "html5" | "mpv"; settings: Settings }) {
+export function useMpvEmbed(params: { engine: "html5" | "mpv" | "exoplayer"; settings: Settings }) {
   const { engine, settings } = params;
 
   useEffect(() => {
