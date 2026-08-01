@@ -17,6 +17,10 @@ mod hdr_overlay;
 mod http_fetch;
 mod local_lib;
 mod modal_overlay;
+#[cfg(not(target_os = "android"))]
+mod mpv;
+#[cfg(target_os = "android")]
+#[path = "mpv_android_stub.rs"]
 mod mpv;
 mod multiview;
 mod proc_mem;

@@ -32,12 +32,19 @@ export function isWindowsDesktop(): boolean {
   return detectedDesktopPlatform() === "windows";
 }
 
+export function isAndroid(): boolean {
+  return isTauri() && nativePlatform() === "android";
+}
+
 export function isMobileDevice(): boolean {
   if (typeof navigator === "undefined" || typeof window === "undefined") return false;
   const ua = navigator.userAgent || "";
   if (/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|iPad/i.test(ua)) return true;
   if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) return true;
-  if ((navigator.maxTouchPoints ?? 0) > 0 && Math.min(window.innerWidth, window.innerHeight) < 640) {
+  if (
+    (navigator.maxTouchPoints ?? 0) > 0 &&
+    Math.min(window.innerWidth, window.innerHeight) < 640
+  ) {
     return true;
   }
   return false;

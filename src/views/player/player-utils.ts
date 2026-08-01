@@ -1,7 +1,7 @@
 import { createHtml5Bridge } from "@/lib/player/html5";
 import { createMpvBridge, probeMpv, type MpvRect } from "@/lib/player/mpv";
 import type { PlayerBridge } from "@/lib/player/bridge";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isAndroid, isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 
 export const SYNC_DRIFT_TOLERANCE_S = 0.6;
 export const SYNC_SUPPRESS_MS = 1400;
@@ -69,16 +69,21 @@ export async function pickBridge(
   if (want === "mpv") {
     const probe = await probeMpv();
     if (probe.available) return { bridge: createMpvBridge(mpvOpts), engine: "mpv" };
-    console.warn(
-      "[harbor] mpv requested but libmpv probe failed; falling back to in-webview html5 decode (high memory)",
-    );
+    if (!isAndroid()) {
+      console.warn(
+        "[harbor] mpv requested but libmpv probe failed; falling back to in-webview html5 decode (high memory)",
+      );
+    }
     return { bridge: createHtml5Bridge(), engine: "html5" };
   }
   const isDesktop = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
   if (isDesktop || notWebReady) {
     const probe = await probeMpv();
     if (probe.available) return { bridge: createMpvBridge(mpvOpts), engine: "mpv" };
-    if (isDesktop)
+    // On Android there's no libmpv build (see mpv_android_stub.rs) — the
+    // probe always reports unavailable by design, so this isn't a warning-
+    // worthy failure the way an unexpected desktop probe failure would be.
+    if (isDesktop && !isAndroid())
       console.warn(
         "[harbor] desktop libmpv probe failed; falling back to in-webview html5 decode (high memory)",
       );

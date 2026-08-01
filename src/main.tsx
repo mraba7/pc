@@ -3,7 +3,7 @@ import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { StartupLoader } from "@/components/startup-loader";
-import { isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
+import { isAndroid, isLinuxDesktop, isMacDesktop, isWindowsDesktop } from "@/lib/platform";
 import { ModalOverlayApp } from "@/views/modal-overlay-app";
 import { HdrOverlayApp } from "@/views/hdr-overlay-app";
 import { PipApp } from "@/views/pip";
@@ -73,7 +73,12 @@ if (!isPip && !isModal && !isHdrOverlay) {
       ? "macos"
       : isWindowsDesktop()
         ? "windows"
-        : "web";
+        : isAndroid()
+          ? "android"
+          : "web";
+}
+if (isAndroid()) {
+  document.documentElement.dataset.tvMode = "true";
 }
 if (import.meta.env.DEV)
   console.log(

@@ -20,7 +20,7 @@ import { flushCloudSync } from "@/views/player/hooks/use-stremio-sync";
 import { PlayerRouteFallback } from "@/views/player/player-route-fallback";
 import { setNativeMemoryActive } from "@/lib/native-memory";
 import { useOverlayPinned } from "@/lib/overlay-pin";
-import { isMobileDevice, isWeb } from "@/lib/platform";
+import { isAndroid, isMobileDevice, isWeb } from "@/lib/platform";
 import { makeSafeTauriUnlisten } from "@/lib/tauri-unlisten";
 import { activeLayout } from "@/lib/theme";
 import { useThemePreview } from "@/lib/theme-preview";
@@ -580,17 +580,23 @@ function Shell({ onReady }: { onReady?: () => void }) {
     nav?.focus({ preventScroll: true });
   }, []);
 
+  // Android has no mouse/touchscreen, so TV navigation can't be an opt-in
+  // there the way it is on desktop — force it on regardless of the stored
+  // setting (the toggle is locked in the settings UI to match, see
+  // hotkeys-panel.tsx).
+  const tvNavEnabled = settings.tvNavigation || isAndroid();
+
   useKeyboardNavigation({
-    enabled: settings.tvNavigation && !player,
+    enabled: tvNavEnabled && !player,
     wrap: false,
     onBack: handleTvBack,
     onBackToNav: handleTvBackToNav,
   });
   useEffect(() => {
-    if (!settings.tvNavigation || searchOpen || topKind === "player") return;
+    if (!tvNavEnabled || searchOpen || topKind === "player") return;
     const id = window.requestAnimationFrame(() => focusTvPageDefault());
     return () => window.cancelAnimationFrame(id);
-  }, [settings.tvNavigation, topKind, meta?.id, searchOpen]);
+  }, [tvNavEnabled, topKind, meta?.id, searchOpen]);
   useEffect(() => {
     if (settings.soundTheme) {
       SFX.setTheme(settings.soundTheme);

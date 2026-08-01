@@ -42,8 +42,6 @@ flate2 = "1"
 encoding_rs = "0.8"
 uuid = { version = "1", features = ["v4"] }
 futures-util = "0.3"
-libmpv2 = "4"
-libmpv2-sys = "4"
 libc = "0.2"
 base64 = "0.22"
 png = "0.17"
@@ -62,6 +60,13 @@ librqbit = { version = "=8.1.1", default-features = false, features = ["rust-tls
 url = "2"
 realfft = "3"
 hickory-resolver = "0.25"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+# Native mpv playback (libmpv2 embeds libmpv, which has no Android build in
+# this project). Android uses the existing html5 (hls.js/mpegts.js) player
+# bridge instead; see src-tauri/src/mpv_android_stub.rs.
+libmpv2 = "4"
+libmpv2-sys = "4"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = [

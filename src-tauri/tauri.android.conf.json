@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Harbor"
+      }
+    ],
+    "security": {
+      "capabilities": ["android"]
+    }
+  },
+  "bundle": {
+    "targets": [],
+    "externalBin": [],
+    "resources": {}
+  }
+}

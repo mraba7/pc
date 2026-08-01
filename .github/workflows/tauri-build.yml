@@ -208,3 +208,88 @@ jobs:
             src-tauri/target/${{ matrix.platform.target }}/release/bundle/**/*.exe
           retention-days: 14
           if-no-files-found: error
+
+  # Android (Shield Pro / Android TV) build. This job is best-effort: it was
+  # written and reviewed without access to a real Android SDK/NDK (the
+  # sandbox this was authored in has its egress to dl.google.com blocked by
+  # org policy, so `cargo tauri android init`/`build` could never actually be
+  # run here — see src-tauri/gen/android/ANDROID_SETUP.md). Treat the first
+  # real run of this job as the actual validation of the Android scaffold,
+  # not this comment.
+  build-android:
+    name: Android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          echo "y" | sdkmanager --install "ndk;27.1.12297006"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.1.12297006" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            harbor-core
+            src-tauri
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch external binaries (Android has no sidecar support)
+        run: |
+          # tauri.android.conf.json clears externalBin, but tauri-build's
+          # resource check still runs against the base tauri.conf.json list
+          # unless the Android config fully overrides it — placeholders here
+          # keep the build from failing on missing files if that assumption
+          # turns out wrong. Confirm on first real run and remove if unneeded.
+          mkdir -p src-tauri/binaries
+          for f in yt-dlp ffmpeg ffprobe; do
+            touch "src-tauri/binaries/${f}-x86_64-unknown-linux-gnu"
+            chmod +x "src-tauri/binaries/${f}-x86_64-unknown-linux-gnu"
+          done
+
+      - name: harbor-core check
+        working-directory: harbor-core
+        run: |
+          cargo check
+          cargo test --all-targets
+
+      - name: Tauri Android build
+        run: pnpm tauri android build --target aarch64 --apk
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: harbor-android
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 14
+          if-no-files-found: error

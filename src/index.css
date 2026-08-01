@@ -97,6 +97,36 @@ body {
   --color-raised: oklch(0.2 0 0);
 }
 
+/* Android TV 10-foot mode (set on <html> in App.tsx when isAndroid()):
+   overscan-safe margins, a larger base scale for couch-distance legibility,
+   and a bolder focus ring than the desktop default. Scoped entirely to this
+   attribute so desktop/other platforms are untouched. */
+html[data-tv-mode="true"] {
+  font-size: 18px;
+}
+
+html[data-tv-mode="true"] body {
+  padding: 3.2vh 3.2vw;
+}
+
+/* `fixed` chrome (top bar, sidebar, modals) is positioned against the
+   viewport, not the padded body box, so it would otherwise sit flush
+   against the physical overscan-cropped edge of a TV. Giving #root its own
+   stacking/containing context makes it the containing block for its
+   `position: fixed` descendants instead, so the same overscan margin
+   applies to them too. */
+html[data-tv-mode="true"] #root {
+  transform: translateZ(0);
+}
+
+html[data-tv-mode="true"]:not([data-input-modality="pointer"]) [data-tv-focused="true"],
+html[data-tv-mode="true"]:not([data-input-modality="pointer"]) [data-tv-search-nav-focused="true"] {
+  box-shadow:
+    inset 0 0 0 3px var(--color-accent),
+    0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent) !important;
+  transform: scale(1.035);
+}
+
 .kids-hero-veil {
   background: linear-gradient(
     180deg,

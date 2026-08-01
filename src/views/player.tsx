@@ -83,6 +83,7 @@ import { markStreamDead, STUB_TTL_MS } from "@/lib/dead-streams";
 import type { VolumeIndicatorState } from "@/components/player/volume-indicator";
 import type { ToastInfo } from "@/views/addons/addons-types";
 import { SFX } from "@/lib/sfx";
+import { isAndroid } from "@/lib/platform";
 
 let hdrFallbackNoticeShown = false;
 
@@ -424,8 +425,9 @@ export function PlayerView({ src }: { src: PlayerSrc }) {
 
   useKeyboardNavigation({
     // TV focus navigation intentionally owns arrows and Space while enabled.
-    // Keep it opt-in so standard player hotkeys remain the default.
-    enabled: settings.tvNavigation && settings.playerTvNavigation,
+    // Keep it opt-in so standard player hotkeys remain the default — except
+    // on Android, which has no mouse/keyboard to fall back on.
+    enabled: (settings.tvNavigation && settings.playerTvNavigation) || isAndroid(),
     wrap: true,
     arrows: chromeVisible && !pipMode,
     onBack: requestLeave,
